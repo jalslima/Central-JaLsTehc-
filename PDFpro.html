@@ -1,0 +1,1277 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>JaLsTehc - Central Técnica</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: #0a0f1e;
+            font-family: 'Segoe UI', 'Inter', system-ui, sans-serif;
+            color: #e4e8ee;
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+        .top-header {
+            background: #0f172a;
+            border-bottom: 1px solid #2a3548;
+            padding: 12px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            flex-shrink: 0;
+            transition: all 0.3s ease;
+        }
+        .logo h1 {
+            font-size: 1.4rem;
+            background: linear-gradient(135deg, #5b9cf5, #9b7cf0);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        .search-container {
+            flex: 1;
+            max-width: 500px;
+            display: flex;
+            gap: 8px;
+            background: #1e2538;
+            border-radius: 60px;
+            padding: 6px 12px;
+            border: 1px solid #3a4a6a;
+        }
+        .search-container i { color: #5b9cf5; font-size: 14px; margin-top: 8px; }
+        .search-container input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            color: white;
+            padding: 8px 0;
+            outline: none;
+            font-size: 13px;
+        }
+        .search-container button {
+            background: #5b9cf5;
+            border: none;
+            padding: 6px 20px;
+            border-radius: 40px;
+            color: white;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        
+        .main-layout {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+            padding: 16px;
+            transition: all 0.3s ease;
+        }
+        
+        .resizer {
+            width: 8px;
+            cursor: col-resize;
+            background: #2a3548;
+            border-radius: 4px;
+            margin: 0 8px;
+            transition: background 0.2s;
+            z-index: 10;
+        }
+        .resizer:hover, .resizer.active {
+            background: #5b9cf5; 
+        }
+
+        .sources-panel {
+            width: 320px;
+            min-width: 200px;
+            max-width: 600px;
+            flex-shrink: 0; 
+            background: #111827;
+            border-radius: 20px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            border: 1px solid #2a3548;
+        }
+        .panel-header {
+            padding: 14px;
+            border-bottom: 1px solid #2a3548;
+            font-weight: 600;
+            display: flex;
+            justify-content: space-between;
+        }
+        .sources-list {
+            flex: 1;
+            overflow-y: auto;
+            padding: 8px;
+        }
+        .category-header {
+            background: #1e2a44;
+            padding: 8px 12px;
+            margin: 12px 0 6px 0;
+            font-size: 11px;
+            font-weight: 700;
+            border-radius: 6px;
+            color: #9b7cf0;
+            text-transform: uppercase;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .category-header:first-child { margin-top: 0; }
+        .source-card {
+            background: #0f172a;
+            border-radius: 12px;
+            padding: 12px;
+            margin-bottom: 8px;
+            border-left: 3px solid #5b9cf5;
+            cursor: pointer;
+            transition: 0.1s;
+        }
+        .source-card.selected {
+            background: #1a2745;
+            border-left-color: #f5a623;
+        }
+        .source-title {
+            font-weight: 600;
+            font-size: 13px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .source-title-text {
+            flex: 1;
+            padding-right: 12px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .source-actions { display: flex; align-items: center; gap: 16px; }
+        .source-meta { font-size: 10px; color: #8ca3c0; margin-top: 6px; }
+        
+        .chat-panel {
+            flex: 1; 
+            min-width: 300px;
+            background: #0f172a;
+            border-radius: 20px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            border: 1px solid #2a3548;
+        }
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .message {
+            padding: 12px 16px;
+            border-radius: 18px;
+            max-width: 85%;
+            word-wrap: break-word; 
+        }
+        .message.user { background: #2a6fdb; align-self: flex-end; }
+        .message.system {
+            background: #1e2538;
+            align-self: flex-start;
+            border-left: 3px solid #5b9cf5;
+            line-height: 1.5;
+        }
+        .chat-input-area {
+            padding: 12px;
+            border-top: 1px solid #2a3548;
+            display: flex;
+            gap: 8px;
+        }
+        .chat-input-area input {
+            flex: 1;
+            background: #1e2538;
+            border: 1px solid #3a4a6a;
+            border-radius: 30px;
+            padding: 10px 16px;
+            color: white;
+            outline: none;
+        }
+        .chat-input-area button {
+            background: #5b9cf5;
+            border: none;
+            border-radius: 30px;
+            padding: 0 20px;
+            color: white;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        
+        .actions-panel {
+            width: 240px;
+            min-width: 160px;
+            max-width: 400px;
+            flex-shrink: 0; 
+            background: #111827;
+            border-radius: 20px;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            border: 1px solid #2a3548;
+        }
+        .action-btn {
+            background: #1e2538;
+            border: 1px solid #3a4a6a;
+            padding: 12px;
+            border-radius: 12px;
+            text-align: center;
+            cursor: pointer;
+            transition: 0.1s;
+            word-wrap: break-word;
+        }
+        .action-btn:hover { background: #2a3548; transform: translateY(-2px); }
+        
+        .pdf-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.85);
+            z-index: 1000;
+            display: none;
+            justify-content: center;
+            align-items: center;
+        }
+        .pdf-overlay.active { display: flex; }
+        .pdf-window {
+            width: 85vw;
+            height: 85vh;
+            background: #1e1e2e;
+            border-radius: 20px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        .pdf-header {
+            padding: 10px 16px;
+            background: #0f172a;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #2a3548;
+        }
+        .pdf-search {
+            display: flex;
+            gap: 6px;
+            background: #1e2538;
+            padding: 4px 12px;
+            border-radius: 30px;
+        }
+        .pdf-search input {
+            background: transparent;
+            border: none;
+            color: white;
+            outline: none;
+            width: 180px;
+        }
+        .pdf-body {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px;
+            background: #2d2d3a;
+        }
+        .pdf-page {
+            background: white;
+            border-radius: 8px;
+            margin-bottom: 16px;
+            padding: 12px;
+            color: #333;
+            position: relative;
+        }
+        .pdf-page canvas { width: 100%; height: auto; display: block; }
+        .highlight-page { box-shadow: 0 0 0 4px #f5a623; background: #fff9e6; }
+        
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #2a6fdb;
+            padding: 10px 20px;
+            border-radius: 30px;
+            font-size: 13px;
+            font-weight: bold;
+            z-index: 1100;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        }
+        .small-btn {
+            background: #5b9cf5;
+            border: none;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 12px;
+            color: white;
+            cursor: pointer;
+            margin: 2px;
+        }
+        .keyword-chip {
+            display: inline-block;
+            background: #2a6fdb22;
+            border: 1px solid #5b9cf5;
+            border-radius: 30px;
+            padding: 6px 14px;
+            margin: 4px;
+            cursor: pointer;
+            transition: 0.1s;
+        }
+        .keyword-chip:hover { background: #2a6fdb66; transform: scale(1.02); }
+        .delete-btn {
+            background: none;
+            border: none;
+            color: #e0555a;
+            cursor: pointer;
+            font-size: 16px;
+            padding: 4px;
+        }
+        .delete-btn:hover { color: #ff7777; transform: scale(1.1); }
+
+        .btn-chat-opcao {
+            display: inline-block;
+            background-color: #1e2538;
+            color: #5b9cf5;
+            border: 1px solid #3a4a6a;
+            padding: 8px 14px;
+            margin: 4px 6px 4px 0;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+            font-size: 13px;
+            transition: 0.2s;
+            text-align: left;
+        }
+        .btn-chat-opcao:hover { 
+            background-color: #2a3548; 
+            border-color: #5b9cf5;
+            transform: translateY(-2px);
+        }
+
+        /* ==================== CLASSES PARA A TELA CHEIA FALSA (FALLBACK) ==================== */
+        body.fake-fullscreen .top-header {
+            display: none !important; /* Oculta o cabeçalho */
+        }
+        body.fake-fullscreen .main-layout {
+            padding: 0 !important; /* Expande para as bordas do tablet */
+        }
+        .exit-fake-fullscreen {
+            display: none;
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            z-index: 2000;
+            background: #e0555a;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 30px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+        }
+        body.fake-fullscreen .exit-fake-fullscreen {
+            display: block; /* Mostra o botão flutuante apenas no modo fake */
+        }
+    </style>
+</head>
+<body>
+
+<button class="exit-fake-fullscreen" onclick="toggleFullScreen()"><i class="fas fa-compress"></i> Sair da Tela Cheia</button>
+
+<div class="top-header">
+    <div class="logo"><h1>📡 JaLsTehc | Central Técnica</h1></div>
+    <div class="search-container">
+        <i class="fas fa-search"></i>
+        <input type="text" id="topSearchInput" placeholder="🔍 Pesquisar palavra nas fontes selecionadas...">
+        <button id="topSearchBtn" onclick="realizarPesquisaCascata(document.getElementById('topSearchInput').value)">Pesquisar</button>
+    </div>
+    
+    <div style="display: flex; gap: 6px; align-items: center;">
+        <button class="small-btn" style="background: #9b7cf0;" onclick="toggleFullScreen()" title="Tela Cheia"><i class="fas fa-expand"></i></button>
+        <button class="small-btn" style="background: #3a4a6a;" onclick="toggleColumn('sourcesPanel', 'resizerLeft')" title="Minimizar/Maximizar Coluna de Fontes"><i class="fas fa-columns"></i> Fontes</button>
+        <button class="small-btn" style="background: #3a4a6a;" onclick="toggleColumn('actionsPanel', 'resizerRight')" title="Minimizar/Maximizar Coluna de Ações"><i class="fas fa-cogs"></i> Ações</button>
+        <button class="small-btn" onclick="document.getElementById('fileInput').click()"><i class="fas fa-plus"></i> Adicionar PDFs</button>
+    </div>
+    
+    <input type="file" id="fileInput" accept="application/pdf" style="display:none" multiple>
+</div>
+
+<div class="main-layout" id="mainLayout">
+    <div class="sources-panel" id="sourcesPanel">
+        <div class="panel-header">
+            <span><i class="fas fa-database"></i> Fontes</span>
+            <span id="sourcesCount">0</span>
+        </div>
+        <div class="sources-list" id="sourcesList"></div>
+        <div style="padding: 12px; border-top: 1px solid #2a3548; display: flex; flex-direction: column; gap: 8px;">
+            <button class="small-btn" style="background:#3a4a6a;" onclick="selecionarTodas()">Selecionar Todas</button>
+            <button class="small-btn" onclick="limparSelecao()">Limpar Seleção</button>
+        </div>
+    </div>
+
+    <div class="resizer" id="resizerLeft"></div>
+
+    <div class="chat-panel" id="chatPanel">
+        <div class="chat-messages" id="chatMessages">
+            <div class="message system">
+                🤖 Bem-vindo! Este sistema opera <strong>100% Offline e Rápido</strong>.<br>
+                📄 Adicione PDFs na biblioteca. Eles serão salvos para sempre no seu navegador.<br>
+                🔍 Pesquise qualquer palavra. O sistema vai extrair os contextos do PDF e gerar botões em cascata para você ler o resumo da página!<br>
+                🧠 Use os botões à direita para gerar Relatórios e Mapas Mentais locais.
+            </div>
+        </div>
+        <div class="chat-input-area">
+            <input type="text" id="bottomSearchInput" placeholder="Digite uma palavra para ver os contextos em cascata...">
+            <button onclick="realizarPesquisaCascata(document.getElementById('bottomSearchInput').value)">Pesquisar</button>
+        </div>
+    </div>
+
+    <div class="resizer" id="resizerRight"></div>
+
+    <div class="actions-panel" id="actionsPanel">
+        <div class="action-btn" onclick="gerarRelatorioCompleto()">
+            <i class="fas fa-file-alt"></i><br>📑 Relatório Completo
+        </div>
+        <div class="action-btn" onclick="gerarMapaMentalCompleto()">
+            <i class="fas fa-brain"></i><br>🧠 Mapa Mental
+        </div>
+        <div class="action-btn" onclick="abrirPrimeiraSelecionada()">
+            <i class="fas fa-eye"></i><br>Visualizar PDF
+        </div>
+    </div>
+</div>
+
+<div class="pdf-overlay" id="pdfOverlay">
+    <div class="pdf-window">
+        <div class="pdf-header">
+            <span id="pdfTitle">📄 Documento</span>
+            <div class="pdf-search">
+                <i class="fas fa-search"></i>
+                <input type="text" id="pdfSearchInput" placeholder="Buscar no PDF..." onkeydown="if(event.key=='Enter') buscarNoPDFAberto()">
+                <button onclick="buscarNoPDFAberto()">Ir</button>
+            </div>
+            <button onclick="fecharPDF()" style="background: none; border: none; color: white; font-size: 20px; cursor: pointer;">✕</button>
+        </div>
+        <div class="pdf-body" id="pdfBody"></div>
+    </div>
+</div>
+
+<script>
+    pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.worker.min.js';
+    
+    // Variável global para guardar as extrações da cascata offline
+    let resultadosCascataOffline = [];
+
+    // ==================== FUNÇÃO: TELA CHEIA INTELIGENTE (COM FALLBACK) ====================
+    function toggleFullScreen() {
+        const elem = document.documentElement;
+        
+        const isNativeFullscreen = document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement || document.msFullscreenElement;
+        const isFakeFullscreen = document.body.classList.contains('fake-fullscreen');
+
+        if (!isNativeFullscreen && !isFakeFullscreen) {
+            // Tenta ativar a Tela Cheia Nativa do sistema
+            if (elem.requestFullscreen) {
+                elem.requestFullscreen().catch(() => usarTelaCheiaFalsa());
+            } else if (elem.webkitRequestFullscreen) {
+                elem.webkitRequestFullscreen();
+                // O Webkit não retorna promessa de erro de forma simples, então verificamos após um tempo
+                setTimeout(() => { if (!document.webkitFullscreenElement) usarTelaCheiaFalsa(); }, 300);
+            } else if (elem.mozRequestFullScreen) {
+                elem.mozRequestFullScreen();
+            } else if (elem.msRequestFullscreen) {
+                elem.msRequestFullscreen();
+            } else {
+                // Se não houver suporte nativo, ativa o modo de expansão CSS (Fake)
+                usarTelaCheiaFalsa();
+            }
+        } else {
+            // Desativar Tela Cheia
+            if (isNativeFullscreen) {
+                if (document.exitFullscreen) document.exitFullscreen();
+                else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+                else if (document.mozCancelFullScreen) document.mozCancelFullScreen();
+                else if (document.msExitFullscreen) document.msExitFullscreen();
+            }
+            if (isFakeFullscreen) {
+                removerTelaCheiaFalsa();
+            }
+        }
+    }
+
+    function usarTelaCheiaFalsa() {
+        document.body.classList.add('fake-fullscreen');
+        mostrarToast("Modo Expansão: A Tela cheia nativa foi bloqueada por este aplicativo.");
+    }
+
+    function removerTelaCheiaFalsa() {
+        document.body.classList.remove('fake-fullscreen');
+    }
+
+    // Permite sair do modo fake apertando a tecla Esc (útil se estiver no PC)
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && document.body.classList.contains('fake-fullscreen')) {
+            removerTelaCheiaFalsa();
+        }
+    });
+
+    // ==================== FUNÇÃO: MINIMIZAR/MAXIMIZAR COLUNAS ====================
+    function toggleColumn(panelId, resizerId) {
+        const panel = document.getElementById(panelId);
+        const resizer = document.getElementById(resizerId);
+        
+        if (panel.style.display === 'none') {
+            panel.style.display = '';    
+            resizer.style.display = '';  
+        } else {
+            panel.style.display = 'none'; 
+            resizer.style.display = 'none'; 
+        }
+    }
+
+    // ==================== REDIMENSIONAMENTO FORÇADO ====================
+    const resizerLeft = document.getElementById('resizerLeft');
+    const resizerRight = document.getElementById('resizerRight');
+    const sourcesPanel = document.getElementById('sourcesPanel');
+    const actionsPanel = document.getElementById('actionsPanel');
+
+    let isResizingLeft = false;
+    let isResizingRight = false;
+
+    resizerLeft.addEventListener('mousedown', (e) => {
+        isResizingLeft = true;
+        resizerLeft.classList.add('active');
+        document.body.style.cursor = 'col-resize';
+        document.body.style.userSelect = 'none'; 
+        e.preventDefault(); 
+    });
+
+    resizerRight.addEventListener('mousedown', (e) => {
+        isResizingRight = true;
+        resizerRight.classList.add('active');
+        document.body.style.cursor = 'col-resize';
+        document.body.style.userSelect = 'none'; 
+        e.preventDefault(); 
+    });
+
+    document.addEventListener('mousemove', (e) => {
+        if (!isResizingLeft && !isResizingRight) return;
+        
+        if (isResizingLeft) {
+            const newWidth = e.clientX - 16;
+            if (newWidth > 200 && newWidth < window.innerWidth - 500) {
+                sourcesPanel.style.width = `${newWidth}px`;
+                sourcesPanel.style.flex = `0 0 ${newWidth}px`; 
+            }
+        }
+        
+        if (isResizingRight) {
+            const newWidth = window.innerWidth - e.clientX - 16;
+            if (newWidth > 160 && newWidth < window.innerWidth - 500) {
+                actionsPanel.style.width = `${newWidth}px`;
+                actionsPanel.style.flex = `0 0 ${newWidth}px`; 
+            }
+        }
+    });
+
+    document.addEventListener('mouseup', () => {
+        if (isResizingLeft || isResizingRight) {
+            isResizingLeft = false;
+            isResizingRight = false;
+            resizerLeft.classList.remove('active');
+            resizerRight.classList.remove('active');
+            document.body.style.cursor = 'default';
+            document.body.style.userSelect = ''; 
+        }
+    });
+
+    // ==================== INDEXEDDB PARA PERSISTÊNCIA LOCAL ====================
+    const DB_NAME = 'JaLsTehcDB_V5'; 
+    const DB_VERSION = 1;
+    let db = null;
+    let biblioteca = [];
+    let fontesSelecionadas = new Set();
+    let pdfAtual = null;
+    
+    function abrirIndexedDB() {
+        return new Promise((resolve, reject) => {
+            const request = indexedDB.open(DB_NAME, DB_VERSION);
+            request.onerror = () => reject(request.error);
+            request.onsuccess = () => {
+                db = request.result;
+                resolve(db);
+            };
+            request.onupgradeneeded = (event) => {
+                const dbUp = event.target.result;
+                if (!dbUp.objectStoreNames.contains('fontes')) {
+                    const store = dbUp.createObjectStore('fontes', { keyPath: 'id' });
+                    store.createIndex('titulo', 'titulo');
+                }
+                if (!dbUp.objectStoreNames.contains('selecoes')) {
+                    dbUp.createObjectStore('selecoes', { keyPath: 'id' });
+                }
+            };
+        });
+    }
+    
+    async function salvarFonte(fonte) {
+        if (!db) await abrirIndexedDB();
+        return new Promise((resolve, reject) => {
+            const tx = db.transaction(['fontes'], 'readwrite');
+            const store = tx.objectStore('fontes');
+            const request = store.put(fonte);
+            request.onsuccess = () => resolve();
+            request.onerror = () => reject(request.error);
+        });
+    }
+    
+    async function carregarFontes() {
+        if (!db) await abrirIndexedDB();
+        return new Promise((resolve, reject) => {
+            const tx = db.transaction(['fontes'], 'readonly');
+            const store = tx.objectStore('fontes');
+            const request = store.getAll();
+            request.onsuccess = () => {
+                biblioteca = request.result || [];
+                biblioteca.forEach(b => { if(!b.categoria) b.categoria = 'Outros'; });
+                resolve(biblioteca);
+            };
+            request.onerror = () => reject(request.error);
+        });
+    }
+    
+    async function removerFonteDB(id) {
+        if (!db) await abrirIndexedDB();
+        return new Promise((resolve, reject) => {
+            const tx = db.transaction(['fontes'], 'readwrite');
+            const store = tx.objectStore('fontes');
+            const request = store.delete(id);
+            request.onsuccess = () => resolve();
+            request.onerror = () => reject(request.error);
+        });
+    }
+    
+    async function salvarSelecoes() {
+        if (!db) await abrirIndexedDB();
+        const selecoesArray = [...fontesSelecionadas];
+        return new Promise((resolve, reject) => {
+            const tx = db.transaction(['selecoes'], 'readwrite');
+            const store = tx.objectStore('selecoes');
+            const request = store.put({ id: 'selecoes', valores: selecoesArray });
+            request.onsuccess = () => resolve();
+            request.onerror = () => reject(request.error);
+        });
+    }
+    
+    async function carregarSelecoes() {
+        if (!db) await abrirIndexedDB();
+        return new Promise((resolve, reject) => {
+            const tx = db.transaction(['selecoes'], 'readonly');
+            const store = tx.objectStore('selecoes');
+            const request = store.get('selecoes');
+            request.onsuccess = () => {
+                if (request.result) {
+                    fontesSelecionadas = new Set(request.result.valores);
+                }
+                resolve();
+            };
+            request.onerror = () => reject(request.error);
+        });
+    }
+
+    // ==================== IDENTIFICAÇÃO DE CATEGORIAS ====================
+    function identificarCategoria(texto) {
+        const t = texto.toLowerCase();
+        
+        const pontuacoes = {
+            'Elétrica': ['tensão', 'corrente', 'elétrica', 'eletricidade', 'disjuntor', 'fiação', 'cabo', 'ampere', 'volt', 'instalações elétricas', 'curto-circuito', 'quadro de luz'],
+            'Refrigeração': ['refrigeração', 'ar condicionado', 'compressor', 'r22', 'r410', 'fluido refrigerante', 'inverter', 'hvac', 'climatização', 'windfree', 'evaporadora', 'condensadora'],
+            'Informática': ['informática', 'computador', 'software', 'hardware', 'rede', 'windows', 'linux', 'android', 'servidor', 'placa mãe', 'processador'],
+            'IA': ['inteligência artificial', 'ia', 'machine learning', 'claude', 'chatgpt', 'n8n', 'agentes ai', 'redes neurais', 'llm', 'deep learning'],
+            'Automação': ['automação', 'tuya', 'sonoff', 'smart home', 'iot', 'zigbee', 'relé inteligente', 'casa inteligente', 'alexa', 'google home'],
+            'Eletrodomésticos': ['eletrodomésticos', 'geladeira', 'máquina de lavar', 'micro-ondas', 'forno', 'refrigerador', 'lavadora', 'brastemp', 'electrolux']
+        };
+
+        let melhorCategoria = 'Outros';
+        let maxPontos = 0;
+
+        for (const [categoria, palavrasChave] of Object.entries(pontuacoes)) {
+            let pontos = 0;
+            for (const palavra of palavrasChave) {
+                const regex = new RegExp(palavra, 'g');
+                const matches = t.match(regex);
+                if (matches) pontos += matches.length;
+            }
+            if (pontos > maxPontos && pontos > 2) {
+                maxPontos = pontos;
+                melhorCategoria = categoria;
+            }
+        }
+        return melhorCategoria;
+    }
+    
+    async function extrairTextoCompleto(arrayBuffer) {
+        const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+        let textoCompleto = "";
+        for (let i = 1; i <= pdf.numPages; i++) {
+            const page = await pdf.getPage(i);
+            const content = await page.getTextContent();
+            const pageText = content.items.map(s => s.str).join(' ');
+            textoCompleto += `[PAGINA_${i}] ${pageText}\n`;
+        }
+        return { textoCompleto, numPages: pdf.numPages };
+    }
+    
+    async function adicionarPDF(file) {
+        const reader = new FileReader();
+        return new Promise((resolve) => {
+            reader.onload = async (e) => {
+                const bufferBase64 = e.target.result;
+                const base64Puro = bufferBase64.split(',')[1];
+                const arrayBuffer = Uint8Array.from(atob(base64Puro), c => c.charCodeAt(0));
+                
+                const { textoCompleto, numPages } = await extrairTextoCompleto(arrayBuffer);
+                const categoriaDetectada = identificarCategoria(textoCompleto);
+                const novoId = Date.now().toString() + Math.floor(Math.random()*1000); 
+                
+                const novoItem = {
+                    id: novoId,
+                    titulo: file.name.replace('.pdf', ''),
+                    textoCompleto: textoCompleto,
+                    numPages: numPages,
+                    bufferBase64: bufferBase64,
+                    categoria: categoriaDetectada
+                };
+                
+                await salvarFonte(novoItem);
+                biblioteca.push(novoItem);
+                fontesSelecionadas.add(novoId);
+                await salvarSelecoes();
+                
+                addMensagemChat('system', `📄 Fonte adicionada: <strong>${escapeHtml(novoItem.titulo)}</strong>. Categorizada como <strong>${categoriaDetectada}</strong> (${numPages} páginas).`);
+                resolve();
+            };
+            reader.readAsDataURL(file);
+        });
+    }
+    
+    async function removerFonte(id) {
+        if (!confirm('Remover esta fonte permanentemente?')) return;
+        await removerFonteDB(id);
+        biblioteca = biblioteca.filter(f => String(f.id) !== String(id));
+        fontesSelecionadas.delete(id);
+        await salvarSelecoes();
+        renderizarFontes();
+        atualizarContador();
+        mostrarToast('🗑️ Fonte removida');
+    }
+    
+    document.getElementById('fileInput').addEventListener('change', async (e) => {
+        const arquivos = e.target.files;
+        if (arquivos.length === 0) return;
+        
+        mostrarToast(`⏳ Processando ${arquivos.length} arquivo(s). Aguarde...`);
+        
+        for (let file of arquivos) {
+            if (file.type === 'application/pdf') {
+                await adicionarPDF(file);
+            }
+        }
+        
+        renderizarFontes();
+        atualizarContador();
+        mostrarToast(`✅ Todos os PDFs foram adicionados e categorizados!`);
+        e.target.value = '';
+    });
+    
+    function renderizarFontes() {
+        const container = document.getElementById('sourcesList');
+        if (!container) return;
+        if (biblioteca.length === 0) {
+            container.innerHTML = '<div style="text-align:center;padding:30px;color:#8ca3c0;">📂 Nenhum PDF carregado</div>';
+            return;
+        }
+        
+        const agrupado = {};
+        biblioteca.forEach(f => {
+            const cat = f.categoria || 'Outros';
+            if (!agrupado[cat]) agrupado[cat] = [];
+            agrupado[cat].push(f);
+        });
+
+        const iconesCat = {
+            'Elétrica': 'fa-bolt',
+            'Refrigeração': 'fa-snowflake',
+            'Informática': 'fa-laptop-code',
+            'IA': 'fa-brain',
+            'Automação': 'fa-home',
+            'Eletrodomésticos': 'fa-blender',
+            'Outros': 'fa-folder-open'
+        };
+
+        let htmlFinal = '';
+        
+        for (const [categoria, fontes] of Object.entries(agrupado)) {
+            const icone = iconesCat[categoria] || 'fa-folder';
+            htmlFinal += `<div class="category-header"><i class="fas ${icone}"></i> ${categoria}</div>`;
+            
+            htmlFinal += fontes.map(f => `
+                <div class="source-card ${fontesSelecionadas.has(f.id) ? 'selected' : ''}" data-id="${f.id}">
+                    <div class="source-title">
+                        <span class="source-title-text"><i class="fas fa-file-pdf"></i> ${escapeHtml(f.titulo)}</span>
+                        <div class="source-actions">
+                            <span>${fontesSelecionadas.has(f.id) ? '✅' : '◻️'}</span>
+                            <button class="delete-btn" onclick="event.stopPropagation();removerFonte('${f.id}')" title="Excluir"><i class="fas fa-trash-alt"></i></button>
+                        </div>
+                    </div>
+                    <div class="source-meta">📄 ${f.numPages} páginas · ${Math.round(f.textoCompleto.length/1024)} KB</div>
+                </div>
+            `).join('');
+        }
+        
+        container.innerHTML = htmlFinal;
+        
+        document.querySelectorAll('.source-card').forEach(card => {
+            const id = card.dataset.id; 
+            card.addEventListener('click', (e) => {
+                if (e.target.closest('.delete-btn')) return;
+                if (fontesSelecionadas.has(id)) fontesSelecionadas.delete(id);
+                else fontesSelecionadas.add(id);
+                salvarSelecoes();
+                renderizarFontes();
+                atualizarContador();
+            });
+            card.addEventListener('dblclick', async () => {
+                const fonte = biblioteca.find(f => String(f.id) === String(id));
+                if (fonte) await abrirPDFCompleto(fonte, 1);
+            });
+        });
+    }
+    
+    function atualizarContador() {
+        document.getElementById('sourcesCount').innerText = `${fontesSelecionadas.size}/${biblioteca.length}`;
+    }
+    
+    function selecionarTodas() { fontesSelecionadas = new Set(biblioteca.map(f => f.id)); salvarSelecoes(); renderizarFontes(); atualizarContador(); }
+    function limparSelecao() { fontesSelecionadas.clear(); salvarSelecoes(); renderizarFontes(); atualizarContador(); }
+    
+    function abrirPrimeiraSelecionada() {
+        const selec = biblioteca.filter(f => fontesSelecionadas.has(f.id));
+        if (selec.length) abrirPDFCompleto(selec[0], 1);
+        else mostrarToast("Selecione uma fonte primeiro!");
+    }
+    
+    // ==================== RENDERIZAÇÃO OTIMIZADA COM MARCAÇÃO ====================
+    async function renderizarPaginaUnica(pdfDoc, pageNum, pageDiv) {
+        try {
+            const page = await pdfDoc.getPage(pageNum);
+            const baseScale = 1.3;
+            const viewport = page.getViewport({ scale: baseScale });
+            const outputScale = window.devicePixelRatio || 1;
+            
+            pageDiv.style.minHeight = "auto"; 
+            
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.floor(viewport.width * outputScale);
+            canvas.height = Math.floor(viewport.height * outputScale);
+            canvas.style.width = '100%';
+            canvas.style.height = 'auto';
+            
+            const context = canvas.getContext('2d');
+            const transform = outputScale !== 1 ? [outputScale, 0, 0, outputScale, 0, 0] : null;
+            
+            pageDiv.appendChild(canvas);
+            
+            const label = document.createElement('div');
+            label.style.cssText = 'text-align:center;padding:6px;font-size:11px;background:#f0f0f0;margin-top:5px;border-radius:4px;color:#333;';
+            label.innerText = `📄 Página ${pageNum}`;
+            pageDiv.appendChild(label);
+            
+            await page.render({ canvasContext: context, transform: transform, viewport: viewport }).promise;
+
+            // ==========================================
+            // DESTAQUE VISUAL DA PALAVRA-CHAVE (Marca-texto)
+            // ==========================================
+            const termoBusca = document.getElementById('pdfSearchInput').value.trim().toLowerCase();
+            if (termoBusca) {
+                const textContent = await page.getTextContent();
+                
+                // Define a cor de destaque (Amarelo com 40% de opacidade)
+                context.fillStyle = 'rgba(255, 204, 0, 0.4)'; 
+                
+                textContent.items.forEach(item => {
+                    if (item.str.toLowerCase().includes(termoBusca)) {
+                        const pt = viewport.convertToViewportPoint(item.transform[4], item.transform[5]);
+                        const x = pt[0] * outputScale;
+                        const y = pt[1] * outputScale;
+                        
+                        const fontHeight = Math.abs(item.transform[3]) * viewport.scale * outputScale;
+                        const width = (item.width || fontHeight) * viewport.scale * outputScale;
+                        
+                        context.fillRect(x, y - fontHeight, width, fontHeight * 1.2);
+                    }
+                });
+            }
+            // ==========================================
+
+        } catch(e) {
+            console.error("Erro renderizando página", pageNum, e);
+        }
+    }
+
+    async function abrirPDFCompleto(item, paginaDestino, termoBusca = "") {
+        if (!item.bufferBase64) {
+            mostrarToast("Arquivo não disponível");
+            return;
+        }
+        
+        const paginaAlvo = Math.max(1, Math.min(item.numPages, parseInt(paginaDestino) || 1));
+        
+        if (pdfAtual && pdfAtual.doc) {
+            try { pdfAtual.doc.destroy(); } catch(e) {}
+        }
+        
+        pdfAtual = { item: item, targetPage: paginaAlvo, renderizadas: new Set() };
+        document.getElementById('pdfTitle').innerHTML = `<i class="fas fa-file-pdf"></i> ${escapeHtml(item.titulo)}`;
+        document.getElementById('pdfOverlay').classList.add('active');
+        document.getElementById('pdfSearchInput').value = termoBusca;
+        
+        const body = document.getElementById('pdfBody');
+        body.innerHTML = '<div style="color:white;text-align:center;padding:40px;">📖 Carregando documento...</div>';
+        
+        try {
+            const base64Puro = item.bufferBase64.split(',')[1];
+            const pdfData = Uint8Array.from(atob(base64Puro), c => c.charCodeAt(0));
+            const pdfDoc = await pdfjsLib.getDocument({ data: pdfData }).promise;
+            pdfAtual.doc = pdfDoc;
+            
+            body.innerHTML = '';
+            
+            for (let i = 1; i <= pdfDoc.numPages; i++) {
+                const pageDiv = document.createElement('div');
+                pageDiv.className = 'pdf-page';
+                pageDiv.id = `pdf-page-${i}`;
+                pageDiv.style.minHeight = "800px"; 
+                pageDiv.dataset.rendered = "false";
+                body.appendChild(pageDiv);
+            }
+            
+            setTimeout(() => {
+                const targetElement = document.getElementById(`pdf-page-${paginaAlvo}`);
+                if (targetElement) {
+                    targetElement.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    targetElement.classList.add('highlight-page');
+                    setTimeout(() => targetElement.classList.remove('highlight-page'), 2000);
+                    mostrarToast(`📍 A exibir a página ${paginaAlvo}`);
+                }
+            }, 100);
+
+            const observer = new IntersectionObserver((entries) => {
+                for (const entry of entries) {
+                    if (entry.isIntersecting) {
+                        const pageDiv = entry.target;
+                        if (pageDiv.dataset.rendered === "false") {
+                            pageDiv.dataset.rendered = "true";
+                            const pageNum = parseInt(pageDiv.id.replace('pdf-page-', ''));
+                            renderizarPaginaUnica(pdfDoc, pageNum, pageDiv);
+                        }
+                    }
+                }
+            }, { root: body, rootMargin: '400px 0px' }); 
+
+            for (let i = 1; i <= pdfDoc.numPages; i++) {
+                observer.observe(document.getElementById(`pdf-page-${i}`));
+            }
+            
+        } catch (err) {
+            body.innerHTML = `<div style="color:red;padding:20px;">Erro: ${err.message}</div>`;
+        }
+    }
+    
+    function fecharPDF() {
+        document.getElementById('pdfOverlay').classList.remove('active');
+        if (pdfAtual && pdfAtual.doc) {
+            try { pdfAtual.doc.destroy(); } catch(e) {}
+        }
+        pdfAtual = null;
+    }
+    
+    function buscarNoPDFAberto() {
+        if (!pdfAtual || !pdfAtual.doc) { mostrarToast("Nenhum PDF aberto"); return; }
+        const termo = document.getElementById('pdfSearchInput').value.trim().toLowerCase();
+        if (!termo) return;
+        
+        // Limpa as páginas renderizadas para forçar o re-render com a nova palavra destacada
+        document.querySelectorAll('.pdf-page').forEach(pageDiv => {
+            pageDiv.dataset.rendered = "false";
+            pageDiv.innerHTML = '';
+        });
+        
+        // Simula encontrar páginas no PDF aberto
+        const textoLower = pdfAtual.item.textoCompleto.toLowerCase();
+        const paginas = new Set();
+        const partes = textoLower.split(/\[PAGINA_(\d+)\]/i);
+        for (let i = 1; i < partes.length; i += 2) {
+            const numPagina = parseInt(partes[i]);
+            const textoPagina = partes[i+1] || "";
+            if (textoPagina.includes(termo)) {
+                paginas.add(numPagina);
+            }
+        }
+        
+        const arrPaginas = Array.from(paginas);
+        if (arrPaginas.length > 0) {
+            const pagina = arrPaginas[0]; 
+            const elemento = document.getElementById(`pdf-page-${pagina}`);
+            if (elemento) {
+                elemento.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                elemento.classList.add('highlight-page');
+                setTimeout(() => elemento.classList.remove('highlight-page'), 2000);
+                mostrarToast(`🔍 "${termo}" encontrado e destacado na página ${pagina}`);
+            }
+        } else {
+            mostrarToast("Termo não encontrado neste PDF");
+        }
+    }
+    
+    window.abrirPDFCompletoComId = async function(id, pagina, termo = "") {
+        const fonte = biblioteca.find(f => String(f.id) === String(id));
+        if (fonte) {
+            await abrirPDFCompleto(fonte, pagina, termo);
+        } else {
+            mostrarToast("Fonte não encontrada");
+        }
+    };
+    
+    // ==================== CASCATA OFFLINE ====================
+    function realizarPesquisaCascata(termoRaw) {
+        const termo = termoRaw.trim();
+        if (!termo) return;
+        
+        const selecionadas = biblioteca.filter(f => fontesSelecionadas.has(f.id));
+        if (selecionadas.length === 0) {
+            addMensagemChat('system', "⚠️ Selecione fontes para pesquisar primeiro.");
+            document.getElementById('topSearchInput').value = '';
+            document.getElementById('bottomSearchInput').value = '';
+            return;
+        }
+        
+        addMensagemChat('user', `🔍 Pesquisa Local: "${escapeHtml(termo)}"`);
+        
+        resultadosCascataOffline = []; 
+        let contadorId = 0;
+
+        for (const fonte of selecionadas) {
+            const textoLower = fonte.textoCompleto.toLowerCase();
+            const termoLower = termo.toLowerCase();
+            
+            const partes = textoLower.split(/\[PAGINA_(\d+)\]/i);
+            
+            for (let i = 1; i < partes.length; i += 2) {
+                const numPagina = parseInt(partes[i]);
+                const textoPagina = partes[i+1] || "";
+                
+                let indiceAchar = textoPagina.indexOf(termoLower);
+                let ocorrenciasNestaPagina = 0;
+                
+                while (indiceAchar !== -1 && ocorrenciasNestaPagina < 3) {
+                    const inicio = Math.max(0, indiceAchar - 80);
+                    const fim = Math.min(textoPagina.length, indiceAchar + termo.length + 200);
+                    const trechoCru = textoPagina.substring(inicio, fim);
+                    
+                    resultadosCascataOffline.push({
+                        idCascata: contadorId++,
+                        fonteId: fonte.id,
+                        titulo: fonte.titulo,
+                        pagina: numPagina,
+                        trecho: trechoCru,
+                        palavraBuscada: termo
+                    });
+                    
+                    indiceAchar = textoPagina.indexOf(termoLower, indiceAchar + termo.length);
+                    ocorrenciasNestaPagina++;
+                }
+            }
+        }
+        
+        if (resultadosCascataOffline.length === 0) {
+            addMensagemChat('system', `❌ A palavra "${escapeHtml(termo)}" não foi encontrada nas fontes.`);
+        } else {
+            let html = `<strong>✅ "${escapeHtml(termo)}" localizada em ${resultadosCascataOffline.length} trecho(s):</strong><br>
+                        <span style="font-size:11px; color:#aaa;">Clique em um dos contextos abaixo para ler o resumo:</span><br>
+                        <div style="margin-top:8px;">`;
+            
+            resultadosCascataOffline.slice(0, 15).forEach(r => {
+                const pedacinho = r.trecho.substring(Math.max(0, r.trecho.toLowerCase().indexOf(termo.toLowerCase()) - 10), Math.max(0, r.trecho.toLowerCase().indexOf(termo.toLowerCase()) + 30)).replace(/\n/g, ' ');
+                
+                html += `<button class="btn-chat-opcao" onclick="mostrarResumoCascata(${r.idCascata})">
+                            <i class="fas fa-file-pdf" style="color:#e0555a;"></i> Pág ${r.pagina} <br>
+                            <span style="font-size:10px; color:#8ca3c0;">"...${escapeHtml(pedacinho)}..."</span>
+                         </button>`;
+            });
+            
+            if(resultadosCascataOffline.length > 15) {
+                 html += `<br><span style="font-size:10px; color:#8ca3c0;">Mostrando os 15 primeiros resultados de ${resultadosCascataOffline.length}.</span>`;
+            }
+            
+            html += `</div>`;
+            addMensagemChat('system', html);
+        }
+        
+        document.getElementById('topSearchInput').value = '';
+        document.getElementById('bottomSearchInput').value = '';
+    }
+
+    function mostrarResumoCascata(idCascata) {
+        const resultado = resultadosCascataOffline.find(r => r.idCascata === idCascata);
+        if(!resultado) return;
+
+        addMensagemChat('user', `Ler o trecho da Pág ${resultado.pagina}`);
+
+        const regex = new RegExp(`(${resultado.palavraBuscada})`, 'gi');
+        const trechoDestacado = escapeHtml(resultado.trecho).replace(regex, '<strong style="color:#f5a623; background:#4a3219; padding:2px 4px; border-radius:3px;">$1</strong>');
+
+        let htmlResumo = `
+            <div style="background:#0f172a; padding:14px; border-radius:8px; border-left:3px solid #e8945c;">
+                <strong style="color:#e8945c;">📖 Resumo da Página ${resultado.pagina}</strong><br>
+                <span style="font-size:10px; color:#aaa;"><i class="fas fa-book"></i> Fonte: ${escapeHtml(resultado.titulo)}</span><br><br>
+                
+                <div style="font-size:13px; line-height:1.6; color:#e4e8ee; background:#1e2538; padding:10px; border-radius:6px;">
+                    "...${trechoDestacado}..."
+                </div>
+                
+                <br>
+                <button class="small-btn" style="background:#2a6fdb; padding:8px 16px; font-weight:bold;" onclick="abrirPDFCompletoComId('${resultado.fonteId}', ${resultado.pagina}, '${escapeHtml(resultado.palavraBuscada)}')">
+                    👁️ Abrir PDF nesta página
+                </button>
+            </div>
+        `;
+
+        addMensagemChat('system', htmlResumo);
+    }
+    
+    // ==================== RELATÓRIO E MAPA MENTAL LOCAL ====================
+    function gerarRelatorioCompleto() {
+        const selecionadas = biblioteca.filter(f => fontesSelecionadas.has(f.id));
+        if (selecionadas.length === 0) {
+            addMensagemChat('system', "⚠️ Selecione pelo menos uma fonte.");
+            return;
+        }
+        addMensagemChat('user', `📑 Gerando relatório de ${selecionadas.length} fonte(s)...`);
+        
+        let html = `<div style="background:#0a0f1e; padding:12px; border-radius:12px;">
+            <strong style="color:#e8945c;">📑 RELATÓRIO COMPLETO</strong><br>
+            <span style="font-size:11px;">Baseado no texto integral de ${selecionadas.length} documento(s)</span><hr>`;
+        
+        for (const src of selecionadas) {
+            const textoLimpo = src.textoCompleto.replace(/\[PAGINA_\d+\]/gi, ' ').replace(/\s+/g, ' ');
+            const preview = textoLimpo.substring(0, 500);
+            
+            const palavras = textoLimpo.toLowerCase().split(/\s+/).filter(p => p.length > 4);
+            const freq = {};
+            palavras.forEach(p => { freq[p] = (freq[p] || 0) + 1; });
+            const keywords = Object.entries(freq).sort((a,b)=>b[1]-a[1]).slice(0, 8).map(k=>k[0]);
+            
+            html += `<div style="margin-top:16px; border-left:3px solid #5b9cf5; padding-left:12px;">
+                <strong>📄 ${escapeHtml(src.titulo)}</strong> (${src.numPages} páginas) - Cat: ${src.categoria}<br>
+                <div style="background:#0f172a; padding:8px; border-radius:8px; margin:6px 0; font-size:11px; max-height:100px; overflow-y:auto; word-break:break-word;">
+                    ${escapeHtml(preview)}${textoLimpo.length > 500 ? '...' : ''}
+                </div>
+                <div><strong>🏷️ Palavras-chave:</strong> ${keywords.map(k => `<span class="keyword-chip" style="padding:2px 8px; font-size:10px;" onclick="realizarPesquisaCascata('${escapeHtml(k)}')">${k}</span>`).join(' ')}</div>
+                <button class="small-btn" style="margin-top:6px;" onclick="abrirPDFCompletoComId('${src.id}', 1)">📖 Visualizar PDF</button>
+            </div>`;
+        }
+        html += `</div>`;
+        addMensagemChat('system', html);
+    }
+    
+    function gerarMapaMentalCompleto() {
+        const selecionadas = biblioteca.filter(f => fontesSelecionadas.has(f.id));
+        if (selecionadas.length === 0) {
+            addMensagemChat('system', "⚠️ Selecione pelo menos uma fonte.");
+            return;
+        }
+        addMensagemChat('user', `🧠 Gerando Mapa Mental de ${selecionadas.length} fonte(s)...`);
+        
+        let corpusCompleto = "";
+        for (const src of selecionadas) {
+            corpusCompleto += src.textoCompleto.replace(/\[PAGINA_\d+\]/gi, ' ') + " ";
+        }
+        corpusCompleto = corpusCompleto.toLowerCase().replace(/[^a-záéíóúãõç ]/g, ' ');
+        const palavras = corpusCompleto.split(/\s+/).filter(p => p.length > 4 && !['sobre','como','para','com','que','dos','das','esse','esta','são','não','mais','pelo','pela','este','quando','pode','isso','aquilo','entre','sem','apos','antes','durante','através','página','pagina'].includes(p));
+        const freq = {};
+        palavras.forEach(p => { freq[p] = (freq[p] || 0) + 1; });
+        const topPalavras = Object.entries(freq).sort((a,b)=>b[1]-a[1]).slice(0, 35);
+        
+        let html = `<div style="background:#0a0f1e; padding:12px; border-radius:12px;">
+            <strong style="color:#9b7cf0;">🧠 MAPA MENTAL LOCAL</strong><br>
+            <span style="font-size:11px;">${selecionadas.length} fonte(s) | ${Object.keys(freq).length.toLocaleString()} palavras únicas</span>
+            <hr style="margin:8px 0;">
+            <div style="display: flex; flex-wrap: wrap; gap: 8px; justify-content: center;">`;
+        
+        for (const [palavra, count] of topPalavras) {
+            const tamanho = Math.min(26, 10 + Math.floor(count / 3));
+            html += `<span class="keyword-chip" style="font-size:${tamanho}px; word-break:break-word;" onclick="realizarPesquisaCascata('${escapeHtml(palavra)}')">🔗 ${escapeHtml(palavra)} <span style="font-size:9px;">(${count}x)</span></span>`;
+        }
+        
+        html += `</div><br><div style="font-size:10px; color:#aaa; text-align:center;">✨ Clique em qualquer palavra para ver a cascata!</div></div>`;
+        addMensagemChat('system', html);
+    }
+    
+    function addMensagemChat(tipo, conteudo) {
+        const container = document.getElementById('chatMessages');
+        const msg = document.createElement('div');
+        msg.className = `message ${tipo}`;
+        msg.innerHTML = conteudo;
+        container.appendChild(msg);
+        container.scrollTop = container.scrollHeight;
+    }
+    
+    function mostrarToast(msg) {
+        const toast = document.createElement('div');
+        toast.className = 'toast';
+        toast.innerText = msg;
+        document.body.appendChild(toast);
+        setTimeout(() => toast.remove(), 4000);
+    }
+    
+    function escapeHtml(str) {
+        if (!str) return '';
+        return str.replace(/[&<>]/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;'})[m]);
+    }
+    
+    // Eventos Teclado
+    document.getElementById('topSearchInput').addEventListener('keypress', (e) => { if(e.key === 'Enter') realizarPesquisaCascata(e.target.value); });
+    document.getElementById('bottomSearchInput').addEventListener('keypress', (e) => { if(e.key === 'Enter') realizarPesquisaCascata(e.target.value); });
+    
+    // Inicialização
+    async function inicializar() {
+        await abrirIndexedDB();
+        await carregarFontes();
+        await carregarSelecoes();
+        renderizarFontes();
+        atualizarContador();
+        mostrarToast(`🎉 Sistema pronto! ${biblioteca.length} fontes carregadas.`);
+        
+        if (biblioteca.length === 0) {
+            addMensagemChat('system', "📌 Clique em 'Adicionar PDFs' para começar a carregar seus documentos!");
+        }
+    }
+    
+    inicializar();
+</script>
+</body>
+</html>
